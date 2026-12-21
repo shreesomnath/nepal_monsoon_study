@@ -12,6 +12,8 @@ C  Fixed-network composites (stations with at least 30 of 37 dates) for the WiKS
    so that network change cannot drive the composite.
 D  The declared DHM series over the same 1981-2017 window and over the full record.
 Outputs: outputs/robust_*.csv and printed tables.
+
+Author: Somnath Luitel
 """
 import importlib.util
 import sys

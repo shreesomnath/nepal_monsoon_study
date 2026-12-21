@@ -10,6 +10,8 @@ Part 2: end-to-end recovery test. Synthetic networks of stations (humid, dry-wes
         is computed exactly as for the real stations and its Theil-Sen slope and Mann-Kendall p are
         recorded over replications.
 Outputs: outputs/recovery_*.csv and printed results.
+
+Author: Somnath Luitel
 """
 import importlib.util
 import sys

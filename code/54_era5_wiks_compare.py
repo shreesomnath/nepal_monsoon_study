@@ -10,6 +10,8 @@ not used here as truth for the gauges; the comparison measures how far a gridded
 depart from the gauge dates.
 Outputs: outputs/wiks_era5_dates.csv (one row per station-year and version) and
          outputs/wiks_era5_compare.csv (per version and region summary).
+
+Author: Somnath Luitel
 """
 import sys
 from multiprocessing import Pool

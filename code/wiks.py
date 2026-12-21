@@ -21,6 +21,8 @@ Implementation choices the paper does not specify, all documented and tested in 
   * a window is used only if at least MIN_VALID of its days are observed in each half.
 Input: a 365-element array of daily precipitation (mm) with NaN for unobserved days
 (29 February removed), index 0 = 1 January.
+
+Author: Somnath Luitel
 """
 import numpy as np
 from scipy import stats

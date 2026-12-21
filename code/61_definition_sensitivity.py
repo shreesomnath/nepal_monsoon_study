@@ -4,6 +4,8 @@
 2. Agreement of its station dates with the WiKS dates (same station-years).
 3. Composite trends 1981-2017 and the comparison with the DHM-declared withdrawal.
 Outputs: outputs/cb_*.csv and printed tables.
+
+Author: Somnath Luitel
 """
 import importlib.util
 import sys
@@ -35,8 +37,8 @@ def syn_one(args):
 
 
 def st_one(args):
-    sid, y, x = args
-    r = cb.detect(x)
+    sid, y, x, cl = args
+    r = cb.detect(x, cl)
     return dict(station_id=sid, year=y, cb_onset=r["onset"], cb_withdrawal=r["withdrawal"])
 
 
@@ -62,12 +64,25 @@ if __name__ == "__main__":
     yr = pd.to_datetime(d["dates"]).year.to_numpy()
     V = np.where(status == 0, X, np.nan)
     wk = pd.read_csv(OUT / "wiks_station_dates_qc.csv", dtype={"station_id": str})
+
+    def noleap(v):
+        return np.delete(v, 59) if v.size == 366 else v
+
+    # station climatology on the 365-day calendar: mean over all years of the observed days within +-7 days,
+    # used only where a gap is longer than the 7-day neighbourhood of the two-knot fill (code/cb.py)
+    clim = {}
+    for s_ in wk.station_id.unique():
+        rows_ = [noleap(V[sid.index(s_), yr == y_]) for y_ in np.unique(yr)]
+        A = np.vstack([r_ for r_ in rows_ if r_.size == 365])
+        tot = np.nansum(A, axis=0); cnt = np.isfinite(A).sum(axis=0)
+        k = np.ones(15)
+        num = np.convolve(np.concatenate([tot[-7:], tot, tot[:7]]), k, "valid")
+        den = np.convolve(np.concatenate([cnt[-7:], cnt, cnt[:7]]), k, "valid")
+        clim[s_] = np.where(den > 0, num / np.maximum(den, 1), np.nan)
     jobs = []
     for s_, y_ in zip(wk.station_id, wk.year):
-        v = V[sid.index(s_), yr == y_]
-        if v.size == 366:
-            v = np.delete(v, 59)
-        jobs.append((s_, int(y_), v))
+        v = noleap(V[sid.index(s_), yr == y_])
+        jobs.append((s_, int(y_), v, clim[s_]))
     print("\nstation-years:", len(jobs))
     with Pool(10) as p:
         c = pd.DataFrame(p.map(st_one, jobs, chunksize=25))

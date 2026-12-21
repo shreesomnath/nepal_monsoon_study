@@ -1,4 +1,7 @@
-"""Step 82: methodological diagram (workflow) of the study. Output: figures/figW_workflow.pdf, .png (600 dpi)."""
+"""Step 82: methodological diagram (workflow) of the study. Output: figures/figW_workflow.pdf, .png (600 dpi).
+
+Author: Somnath Luitel
+"""
 import sys
 from pathlib import Path
 

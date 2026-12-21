@@ -11,6 +11,8 @@ four cells 25 to 27.5N, 85 to 87.5E, and the mean of all 15 cells.
 Comparisons over 1981-2017: correlation with the DHM-declared dates, with the WiKS, two-knot and ERA5 gauge-
 region composites, and Sen trends with intervals.
 Outputs: outputs/olr_dates.csv, outputs/olr_checks.csv and printed tables.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -20,7 +22,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import INP, OUT, WORK  # noqa: E402
+from config import INP, OUT, WORK, noleap_doy  # noqa: E402
 
 yrs = np.arange(1981, 2018)
 d = pd.read_csv(WORK / "inputs" / "olr_nepal_1981_2017.csv", parse_dates=["time"])
@@ -42,7 +44,7 @@ def series(cells):
 def fall_date(ma, year, thr=250.0):
     s = ma[(ma.index >= f"{year}-05-22") & (ma.index <= f"{year}-08-31")]
     below = s[s < thr]
-    return below.index[0].dayofyear if len(below) else np.nan
+    return noleap_doy(below.index[0]) if len(below) else np.nan
 
 
 def withdraw_date(ma, year, thr=250.0, persist=15):
@@ -50,7 +52,7 @@ def withdraw_date(ma, year, thr=250.0, persist=15):
     ok = (s >= thr).astype(int)
     run = ok.rolling(persist).min().shift(-(persist - 1))     # True when the next `persist` days are all >= thr
     cand = run[run == 1]
-    return cand.index[0].dayofyear if len(cand) else np.nan
+    return noleap_doy(cand.index[0]) if len(cand) else np.nan
 
 
 rows = []

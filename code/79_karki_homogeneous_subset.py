@@ -4,6 +4,8 @@ Karki et al. (2017, Climate 5, 4, Table 1) list 76 DHM stations with continuous 
 relative homogeneity test (RHtest) on monthly series. This step restricts the composites to those stations that are also in
 our network, matched by DHM index number, and repeats the withdrawal trend, the difference-series slope and the
 correlation with the declared series. Outputs: outputs/karki_subset_match.csv, outputs/karki_subset_results.csv
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path

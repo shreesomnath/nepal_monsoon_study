@@ -6,8 +6,11 @@ The cumulative curve from 1 March to 10 December is fitted with a continuous pie
 two knots, a (onset) and b (withdrawal), by least squares over a grid of knots (step 2 days; onset from
 11 April to 15 August, withdrawal from 15 August to 16 November, at least 30 days after the onset). Missing
 days are filled with the mean of the observed days within 7 days so that the cumulative curve is continuous
-(an assumption that slightly smooths the curve; tested on synthetic data in code/61). Input as in wiks.py:
+(an assumption that slightly smooths the curve; tested on synthetic data in code/61). Where no day within 7 days
+is observed, the station's mean for that time of year (clim, 365 values) is used, so no missing day becomes zero. Input as in wiks.py:
 365 daily values with NaN for unobserved days, index 0 = 1 January.
+
+Author: Somnath Luitel
 """
 import numpy as np
 
@@ -17,18 +20,23 @@ B_RANGE = range(226, 321, 2)
 MIN_GAP = 30
 
 
-def _fill(x):
+def _fill(x, clim=None):
     y = x.copy()
     bad = np.where(~np.isfinite(y))[0]
     for i in bad:
         w = x[max(0, i - 7):i + 8]
         w = w[np.isfinite(w)]
-        y[i] = w.mean() if len(w) else 0.0
+        if len(w):
+            y[i] = w.mean()
+        elif clim is not None and np.isfinite(clim[i]):
+            y[i] = clim[i]
+        else:
+            y[i] = np.nanmean(x)          # no climatology: mean of the observed days of the window
     return y
 
 
-def detect(x):
-    y = _fill(x[T0:T1])
+def detect(x, clim=None):
+    y = _fill(x[T0:T1], None if clim is None else clim[T0:T1])
     c = np.cumsum(y)
     t = np.arange(T0, T1).astype(float)
     best = (np.inf, np.nan, np.nan)

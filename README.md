@@ -1,357 +1,138 @@
 <div align="center">
 
-# 🌧️ nepal_monsoon_study
+# nepal_monsoon_study
 
-### Testing Nepal's Declared Summer Monsoon Calendar Against Multi-Source Rainfall Observations (1981–2023)
+### Nepal's declared monsoon withdrawal compared with rainfall and circulation, 1981–2023
 
-*A rigorous empirical assessment of operational monsoon onset and withdrawal dates using 268 quality-controlled rain gauges, ERA5 atmospheric reanalysis, and NOAA satellite outgoing longwave radiation.*
+Code and derived data for a test of the monsoon withdrawal dates declared by Nepal's Department of Hydrology and Meteorology (DHM) against 268 quality-controlled rain gauges, ERA5 rainfall and circulation, and NOAA outgoing longwave radiation.
 
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Status](https://img.shields.io/badge/status-research%20codebase-brightgreen)](#)
 [![Code License](https://img.shields.io/badge/code%20license-MIT-yellow.svg)](LICENSE)
 [![Raw DHM data](https://img.shields.io/badge/raw%20DHM%20data-restricted-lightgrey)](https://www.dhm.gov.np)
-[![Author](https://img.shields.io/badge/author-Somnath%20Luitel-blue)](https://orcid.org/0009-0009-8669-4245)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.23599719-blue)](https://doi.org/10.5281/zenodo.23599719)
 [![ORCID](https://img.shields.io/badge/ORCID-0009--0009--8669--4245-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0009-8669-4245)
 
----
-
-**Author & Principal Investigator:** [Somnath Luitel](https://orcid.org/0009-0009-8669-4245)  
-*Department of Earth, Environmental, and Atmospheric Sciences, Western Kentucky University, Bowling Green, KY, USA*  
-📫 `somnathluitel360@gmail.com` · 🌐 GitHub: [@shreesomnath](https://github.com/shreesomnath)
-
----
+**Somnath Luitel**, Department of Earth, Environmental, and Atmospheric Sciences, Western Kentucky University, Bowling Green, KY, USA
+`somnathluitel360@gmail.com` · GitHub [@shreesomnath](https://github.com/shreesomnath)
 
 </div>
 
-## 📌 Overview & Scientific Context
-
-Every summer, Nepal's **Department of Hydrology and Meteorology (DHM)** officially announces when the South Asian Summer Monsoon arrives (onset) and departs (withdrawal). Operationally, these milestone dates have historically been determined through expert synoptic map inspection (such as isobaric analysis, wind field shifts, and satellite cloud imagery) rather than by applying an objective, quantitative rule to surface rainfall measurements.
-
-The official declared record suggests a dramatic change in Nepal's climate over the past four decades:
-- An apparent **lengthening of the monsoon season** driven by a declared withdrawal delay of **+6.2 days per decade** (1981–2017).
-- A sharp **step-like delay of +12.5 days** in declared withdrawal after 1997.
-
-**This study asks three fundamental questions:**
-1. **Do objective rainfall dates reproduce the declared trend and step for 1981–2017?**  
-   *Does the ground rain gauge network or high-resolution reanalysis corroborate the operational lengthening signal?*
-2. **How reliable are local objective dates, and what does this mean for comparing products?**  
-   *What is the noise floor, spatial coherence, and statistical power of objective transition metrics across complex Himalayan topography?*
-3. **Do recent seasons (2018–2023) agree with the declared dates?**  
-   *Are the prominent late withdrawals reported in recent years real physical anomalies across all independent observing systems?*
-
 ---
 
-## 🔬 Key Scientific Findings
+## What the study asks
 
-| Line of Evidence | 1981–2017 Withdrawal Trend | Post-1997 Step Change | Correlation ($r$) with Declared | 2018–2023 Anomaly (vs. 1981–2017) |
-|---|:---:|:---:|:---:|:---:|
-| **DHM Declared Dates** | **+6.2 days/decade** | **+12.5 days** | *Reference* | **+13.6 days** |
-| **Rain Gauges (WiKS, All 213)** | **-2.9 days/decade** | **-4.7 days** | **-0.05** | **+9.8 days** |
-| **Rain Gauges (Two-knot, All 213)** | **-2.0 days/decade** | **-4.2 days** | **+0.07** | *N/A* |
-| **ERA5 Reanalysis (WiKS, All 213)** | **+1.7 days/decade** | **+1.1 days** | **+0.23** | **+5.9 days** |
-| **NOAA Satellite OLR (4 cells)** | **+0.2 days/decade** | **+3.0 days** | **+0.29** | **+12.0 days** |
+DHM declares the end of the summer monsoon each year from synoptic analysis. Over 1981–2017 the declared withdrawal for eastern Nepal moved later by 6.3 days per decade, with a later mean from 1997. The study tests three related hypotheses for eastern Nepal over 1981–2017:
 
-1. **Historical Disconnect (1981–2017):**
-   - Quality-controlled surface rain gauges exhibit **no lengthening trend** and **no post-1997 step delay** in monsoon withdrawal. Gauge-derived withdrawal trends are slightly negative (-2.9 days/decade for WiKS; -2.0 days/decade for two-knot fits), showing zero correlation ($r = -0.05$) with the declared series.
-   - Direct difference tests ($[\text{Declared}] - [\text{Gauge}]$) yield a statistically significant positive divergence of **+6.7 days per decade** ($p = 0.0095$) and a step difference of **+17.2 days** ($p < 0.01$).
-   - This indicates that the historical lengthening reported in official declarations was an artifact of operational synoptic declaration criteria rather than a shift in actual ground precipitation.
+- **H1.** Rainfall withdrawal has moved later.
+- **H2.** The regional or large-scale circulation has reversed later.
+- **H3.** The declared withdrawal has moved later relative to both the rainfall and the circulation dates.
 
-2. **Recent Physical Delay (2018–2023):**
-   - In stark contrast to the historical record, the anomalously late monsoon withdrawals observed from 2018 to 2023 are **physically real and corroborated across all lines of evidence**: gauges (+9.8 days), ERA5 (+5.9 days), and satellite OLR (+12.0 days).
+H1 uses objective withdrawal dates from the DHM gauges (two change-point methods, tested on synthetic seasons) combined over fixed sets of eastern stations, with ERA5 rainfall and OLR as independent checks. H2 uses the reversal of the tropospheric temperature gradient (TTG) and the end of moisture-flux convergence (MFC) over eastern Nepal from ERA5. H3 uses the declared date minus each of these dates. The late seasons of 2018–2023 are examined separately.
 
-3. **Pre-Monsoon & Seasonal Rainfall Budgets:**
-   - WiKS-bounded seasonal totals show that pre-monsoon rainfall has increased across Nepal, while core monsoon season duration remained stable over the historical baseline.
+This release (v1.1.0) accompanies the first revision of the manuscript submitted to *Theoretical and Applied Climatology*.
 
----
+## Main results
 
-## 🗺️ Methodological Architecture & Workflow
+Withdrawal trends for 1981–2017, with moving-block bootstrap 95% intervals (4-year blocks for slopes, 3-year blocks for steps). Dates are on a common 365-day calendar.
 
-The complete analytical pipeline is structured into four interconnected tiers:
+| Series | Slope (days per decade) | Step after 1997 (days) | Declared minus series (days per decade) |
+|---|---|---|---|
+| DHM declared, eastern Nepal | +6.3 (+2.2 to +10.0) | +12.6 (+6.1 to +16.3) | – |
+| Gauge WiKS, East province group (109 stations) | −0.9 (−5.9 to +1.0) | −3.7 (−8.2 to +0.5) | +5.9 (+1.4 to +12.9) |
+| Gauge WiKS, east of 86°E (52 stations) | −0.6 (−5.1 to +2.5) | −3.1 (−8.1 to +2.3) | +5.4 (0.0 to +14.6) |
+| Gauge two-knot, East province group | −0.8 (−5.3 to +2.9) | −2.2 (−7.8 to +1.9) | +6.8 (+4.2 to +11.4) |
+| Gauge two-knot, east of 86°E | 0.0 (−6.2 to +3.8) | −1.0 (−9.8 to +3.1) | +6.2 (+3.6 to +12.1) |
+| TTG reversal | 0.0 (−4.0 to +1.0) | +0.8 (−4.5 to +4.4) | +6.4 (+3.1 to +10.4) |
+| MFC, eastern Nepal | 0.0 (−5.5 to +4.7) | −0.2 (−6.0 to +4.0) | +5.3 (+2.4 to +11.5) |
 
-```mermaid
-flowchart TD
-    subgraph Data["1. Data Sources"]
-        D1["DHM Rain Gauges\n(268 stations, 8,835 stn-yrs)"]
-        D2["DHM Declared Dates\n(1968–2024 records)"]
-        D3["ERA5 Hourly Precip\n(at station grid cells)"]
-        D4["NOAA Interpolated OLR\n(daily 2.5° grid cells)"]
-    end
+- **H1 and H2.** The eastern rainfall composites and both circulation measures show no statistically significant trend or step in withdrawal. Every interval excludes the declared trend.
+- **H3.** The declared date moved later against the rainfall by 5.4 to 6.8 days per decade and against the circulation by 5.3 and 6.4 days per decade. Three of the four eastern rainfall intervals exclude zero, and the fourth reaches it.
+- **Position of the declared date.** Over 1981–1996 the declaration came on average 7.5 days before the rainfall-based withdrawal east of 86°E and 18.3 days before the TTG reversal. Over 1997–2017 it came 8.1 days after the rainfall-based date and 6.5 days before the TTG reversal.
+- **2018–2023.** Several seasons ended late in rainfall and, less clearly, in the circulation. The fixed set of 98 gauges is 9.8 days later than 1981–2017 (Welch interval −0.3 to +19.9), and the size of the anomaly depends on which stations report. Six seasons are too few to establish a trend.
 
-    subgraph Detection["2. Objective Date Detection"]
-        M1["WiKS Method\nDual KS + WMW sliding tests\n(Brunello et al. 2020)"]
-        M2["Two-Knot Piecewise Fit\nContinuous 3-segment curve\n(Cook & Buckley 2009)"]
-        M3["OLR Threshold Rule\nConvective proxy transitions\n(Adhikari et al. 2022)"]
-    end
+The results suggest a change in how the date is declared. DHM's operational records would be needed to establish the cause.
 
-    subgraph QualityControl["3. Quality Control & Power Validation"]
-        Q1["Synthetic Benchmarking\n(Known truth, gamma/weibull)"]
-        Q2["Missing-Data Rule\n(Frozen 0.50/2 on synthetic data)"]
-        Q3["Block-Shuffled Null Test\n(Permutation-based QC filter)"]
-        Q4["Noise Ceiling & Split-Half\n(Inter-gauge agreement)"]
-    end
-
-    subgraph Synthesis["4. Synthesis & Testing"]
-        S1["Fixed-Network Regional Composites\n(Prevents station entry/exit bias)"]
-        S2["Trend & Difference Tests\n(Sen's slope, Mann-Kendall, Pettitt)"]
-        S3["Moving-Block Bootstrap\n(4-year blocks, 4,000 draws)"]
-        S4["Recent Seasons Evaluation\n(2018–2023 out-of-sample extension)"]
-    end
-
-    D1 --> M1
-    D1 --> M2
-    D3 --> M1
-    D4 --> M3
-    M1 --> Q1
-    M1 --> Q2
-    M1 --> Q3
-    Q1 --> S1
-    Q2 --> S1
-    Q3 --> S1
-    D2 --> S2
-    M2 --> S1
-    M3 --> S1
-    Q4 --> S1
-    S1 --> S2
-    S2 --> S3
-    S3 --> S4
-```
-
-<p align="center">
-  <img src="docs/workflow.png" alt="Methodological workflow diagram" width="850">
-</p>
-
----
-
-## 📁 Repository Structure
+## Repository layout
 
 ```
 nepal_monsoon_study/
-├── code/                      # Python analysis pipeline (steps 50–79, 82, 85, 86)
-│   ├── config.py              # Frozen study parameters, paths, and detection rules
-│   ├── wiks.py                # Core WiKS dual-test change-point detection algorithm
-│   ├── cb.py                  # Cook-Buckley two-knot cumulative rainfall model
-│   ├── 50_wiks_synthetic.py   # Benchmark on synthetic seasons with known truth
-│   ├── 50b_wiks_missing_rule.py # Missing-data tolerance selection
-│   ├── 50c_wiks_aggregation.py  # Window p-value aggregation sensitivity
-│   ├── 51_wiks_stations.py    # Station date extraction (1981–2017)
-│   ├── 51b_wiks_2018_2023.py  # Out-of-sample station extension (2018–2023)
-│   ├── 52_dhm_declared_dates.py # Operational DHM record compilation
-│   ├── 53_wiks_null_qc.py     # Block-shuffled null quality control
-│   ├── 54_era5_wiks_compare.py # ERA5 extraction and gauge comparison
-│   ├── 55_trends_budget.py    # Theil-Sen trends and seasonal rainfall budgets
-│   ├── 56_apply_qc.py         # Apply null-based QC filter to station dates
-│   ├── 57_diagnose_qc.py      # QC diagnostic and low-elevation response
-│   ├── 58_robustness.py       # Fixed vs. variable network robustness
-│   ├── 59_trend_recovery.py   # Synthetic trend injection and recovery power
-│   ├── 60_figures.py          # Primary publication figures (600 dpi PNG & vector PDF)
-│   ├── 61_definition_sensitivity.py # Two-knot fit sensitivity analysis
-│   ├── 62_power_real_noise.py # Statistical power evaluation using empirical noise
-│   ├── 63_fetch_olr.py        # HTTP range-read fetch of NOAA OLR for Nepal
-│   ├── 63b_fetch_olr_2018_2022.py # OLR extension through 2022
-│   ├── 64_olr_checks.py       # OLR onset and withdrawal date extraction
-│   ├── 65_olr_replicate.py    # Replication of published OLR onset criteria
-│   ├── 66_figure_olr.py       # OLR check figures
-│   ├── 67_more_validation.py  # Split-half reliability and 1997 shift tests
-│   ├── 68_olr_sensitivity.py  # Parameter sensitivity sweep (900 configurations)
-│   ├── 69_recent_years.py     # 2018–2023 withdrawal anomaly analysis
-│   ├── 70_figure_recent.py    # Recent years multi-source comparison figure
-│   ├── 71_declared_difference_tests.py # Formal tests of (Declared - Gauge) series
-│   ├── 72_synthetic_recovery_100.py # Multi-replicate recovery experiment (100 realizations)
-│   ├── 74_recent_year_based.py # Year-based confidence intervals
-│   ├── 75_anomaly_composites_and_loyo.py # Station-anomaly composites & LOYO tests
-│   ├── 76_block_bootstrap_composite_slopes.py # 4,000-draw moving-block bootstrap
-│   ├── 77_table3.py           # Synthesis Table 3 generation
-│   ├── 78_figure1_network.py  # Station network and spatial distribution figure
-│   ├── 79_karki_homogeneous_subset.py # Sensitivity to Karki et al. (2017) network
-│   ├── 82_figure_workflow.py  # Methodological workflow diagram generator
-│   ├── 85_animation_climatology.py # Climatology animation of daily rainfall
-│   └── 86_figure_snapshots.py # Climatology snapshot figure
-├── docs/                      # Documentation assets and diagrams
-│   └── workflow.png           # Rendered workflow diagram
-├── inputs/                    # Small public input subsets
-│   ├── olr_nepal_1981_2017.csv# NOAA PSL interpolated OLR (1981–2017)
-│   └── olr_nepal_2018_2022.csv# NOAA PSL interpolated OLR (2018–2022)
-├── outputs/                   # 60+ derived tables (dates, composites, trends, tests)
-│   ├── anomaly_composites.csv
-│   ├── cb_station_dates.csv
-│   ├── declared_vs_gauge_all.csv
-│   ├── dhm_declared_dates.csv
-│   ├── diff_series_tests.csv
-│   ├── recent_years_summary.csv
-│   ├── table3_lengthening_test.md
-│   ├── table3_lengthening_test.csv
-│   ├── wiks_station_dates_qc.csv
-│   └── ...
-├── requirements.txt           # Python dependency specifications
-├── CITATION.cff               # Citation File Format metadata
-└── README.md                  # Comprehensive repository documentation
+├── code/        analysis pipeline, steps 50–99 (see below)
+├── inputs/      public inputs: NOAA OLR subsets for Nepal, ONI and DMI climate indices
+├── outputs/     derived tables: station-year dates, composites, trends, tests, circulation dates
+│   └── figure_data/   tables behind the figures
+├── docs/        workflow diagram and the figures of the revised manuscript (PNG, 600 dpi)
+├── CHANGELOG.md
+├── CITATION.cff
+├── LICENSE
+└── requirements.txt
 ```
 
----
+## Pipeline
 
-## 🔎 Detailed Script Pipeline Guide
+| Steps | What they do | Main outputs |
+|---|---|---|
+| `50`, `50b`, `50c` | WiKS on parametric synthetic seasons; missing-data rule; p-value aggregation | `wiks_synthetic.csv`, `wiks_missing_rule.csv` |
+| `51`, `51b`, `52`, `54` | Station dates 1981–2017 and 2018–2023; declared dates; ERA5 rainfall dates | `wiks_station_dates*.csv`, `dhm_declared_dates.csv`, `wiks_era5_dates*.csv` |
+| `53`, `56`, `57` | Block-shuffled null test and its diagnostics | `wiks_null.csv`, `wiks_station_dates_qc.csv` |
+| `55`, `58`, `59`, `61`, `62` | Trends, fixed-network robustness, synthetic trend recovery, two-knot fit, power with real noise | `trend_timing.csv`, `cb_station_dates.csv`, `power_real_noise.csv` |
+| `63`–`68` | NOAA OLR fetch, OLR dates, replication of Adhikari et al. (2022), sensitivity over 868 combinations | `olr_dates.csv`, `olr_onset_sensitivity.csv` |
+| `69`, `74`, `75`, `79` | Recent seasons, Welch intervals, anomaly composites, homogeneous-station subset | `recent_years_summary.csv`, `anomaly_composites.csv` |
+| `71`, `72`, `73`, `76`, `77` | Difference-series tests, block bootstrap, Table 2 | `diff_series_tests.csv`, `table3_lengthening_test.csv` (Table 2 of the revised paper; Table 3 in the submitted version) |
+| `90`, `91` | Extract ERA5 circulation fields (WeatherBench 2) and moisture-flux divergence (ARCO-ERA5) | `era5_circ/` (not included, see below) |
+| `92`, `93` | Circulation withdrawal dates, tests and composites around each kind of date | `circ_dates.csv`, `circ_tests.csv`, `circ_event_changes.csv` |
+| `94`–`97` | Block-length, elevation and FDR checks; ENSO and IOD; quality-control sensitivity; synthetic seasons resampled from station rainfall | `rev_*.csv` |
+| `99` | Supplementary tables | `supplement_tables_R1.md` |
+| `60`, `66`, `70`, `78`, `82b`, `85`, `86` | Figures | `figures/` |
 
-<details>
-<summary><b>Click to expand script pipeline reference (Steps 50 to 82)</b></summary>
+`config.py` holds the frozen settings, `wiks.py` the WiKS detector and `cb.py` the two-knot fit.
 
-| Stage | Scripts | Objectives & Operational Steps | Key Outputs |
-|---|---|---|---|
-| **Synthetic Validation** | `50`, `50b`, `50c` | Benchmarks WiKS on synthetic rainfall with known onset/withdrawal across 3 climate regimes (humid, dry west, high mountain). Sweeps missing-data tolerance (0–25%) and evaluates geometric vs. arithmetic $p$-value averaging. | `wiks_synthetic.csv`, `wiks_missing_rule.csv`, `wiks_aggregation.csv` |
-| **Station Date Extraction** | `51`, `51b`, `52`, `54` | Runs WiKS across 268 DHM rain gauges for 1981–2017 and 2018–2023. Transcribes official DHM declared dates (1968–2024). Extracts co-located ERA5 daily rainfall dates. | `wiks_station_dates.csv`, `wiks_station_dates_2018_2023.csv`, `dhm_declared_dates.csv`, `wiks_era5_dates.csv` |
-| **Quality Control & Diagnostics** | `53`, `56`, `57` | Generates block-shuffled null seasons to define statistical significance thresholds for detected transitions. Filters station dates and assesses topographic sensitivity. | `wiks_null.csv`, `wiks_station_dates_qc.csv`, `wiks_station_acceptance.csv` |
-| **Trends & Budgets** | `55`, `58`, `59`, `61`, `62` | Calculates Sen's slopes, Mann-Kendall statistics, and field-significance permutations. Evaluates seasonal rainfall allocations (pre-monsoon, monsoon, post-monsoon). Tests two-knot cumulative fit (Cook & Buckley 2009). Evaluates statistical power under empirical noise. | `trend_timing.csv`, `trend_budget.csv`, `cb_trends.csv`, `power_real_noise.csv`, `robust_fixed_network.csv` |
-| **Satellite OLR Analysis** | `63`, `63b`, `64`, `65`, `68` | Fetches NOAA PSL daily OLR via targeted HTTP range requests. Replicates published OLR onset rules (Adhikari et al. 2022) and executes a 900-configuration parameter sweep. | `olr_dates.csv`, `olr_adhikari_compare.csv`, `olr_onset_sensitivity.csv` |
-| **Recent Seasons (2018–2023)** | `69`, `74`, `75` | Evaluates recent late withdrawals against the 1981–2017 climatology using station-anomaly composites and leave-one-year-out (LOYO) cross-validation. | `recent_years_summary.csv`, `recent_years_withdrawal_by_year.csv`, `anomaly_composites.csv` |
-| **Direct Hypothesis Testing** | `71`, `72`, `76`, `77`, `79` | Performs explicit hypothesis tests on $(\text{Declared} - \text{Gauge})$ difference series. Runs 100-replicate synthetic trend recovery. Executes 4,000-draw moving-block bootstrap. Generates Table 3 and evaluates sensitivity to the Karki et al. (2017) homogeneous subset. | `diff_series_tests.csv`, `recovery_synthetic_many.csv`, `composite_slopes_block_bootstrap.csv`, `table3_lengthening_test.md`, `karki_subset_results.csv` |
-| **Publication Figures** | `60`, `66`, `70`, `78`, `82`, `85`, `86` | Generates publication-ready figures conforming to journal standards (600 dpi PNG, vector PDF, Okabe-Ito colorblind-safe palette, 180 mm single/double column widths). | `figA1`–`figA6`, `figA7_olr`, `figA8_recent`, `fig1_network`, `figW_workflow` |
-
-</details>
-
----
-
-## 🛠️ Methodological Principles
-
-### 1. WiKS Change-Point Detection
-Following Brunello et al. (2020), WiKS detects sharp seasonal transitions by comparing rainfall distributions before and after each candidate calendar day $t$:
-- Sliding window half-widths of $w \in \{20, 30, 40\}$ days.
-- Non-parametric evaluation combining the **Kolmogorov-Smirnov (KS)** test (sensitive to distribution shape differences) and the **Wilcoxon-Mann-Whitney (WMW)** test (sensitive to shift in median intensity).
-- Metric aggregation:
-  $$\text{WiKS}(t) = -\frac{1}{2W} \sum_{w} \left( \log_{10} p_{\text{KS}, w}(t) + \log_{10} p_{\text{WMW}, w}(t) \right)$$
-- The seasonal onset is defined as the day maximizing $\text{WiKS}(t)$ within the onset search window (days 120–210), with withdrawal maximized within days 240–320.
-
-### 2. Two-Knot Piecewise Linear Model
-As an independent structural control (adapted from Cook & Buckley 2009), a continuous three-segment linear model is fitted to normalized cumulative daily precipitation $C(t)$:
-- Segment 1: Pre-monsoon dry accumulation (slope $s_1$).
-- Segment 2: Active monsoon accumulation (steep slope $s_2$).
-- Segment 3: Post-monsoon dry accumulation (slope $s_3$).
-- The knots defining slope transitions directly represent onset ($k_1$) and withdrawal ($k_2$).
-
-### 3. Fixed-Network Compositing & Robust Inference
-- **Fixed Stations:** Composites are constructed over invariant subsets of stations meeting multi-decadal observation thresholds, eliminating spurious trends caused by station openings or closures.
-- **Autocorrelation Robustness:** Moving-block bootstrap resampling (4-year blocks, 4,000 iterations) preserves interannual memory and spatial teleconnections.
-- **Field Significance:** Whole-year block permutations test collective network significance against spatially correlated null fields.
-
----
-
-## 🚀 Quick Start & Reproducibility
-
-### Installation
-
-Clone the repository and set up a virtual environment:
+## Reproducing the results
 
 ```bash
 git clone https://github.com/shreesomnath/nepal_monsoon_study.git
 cd nepal_monsoon_study
-
-# Create and activate Python virtual environment
-python3 -m venv .venv
-source .venv/bin/activate       # On Windows: .venv\Scripts\activate
-
-# Install required packages
-pip install --upgrade pip
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### Standalone Synthetic Demo (No Restricted Data Needed)
-
-Test the WiKS algorithm immediately on a simulated Himalayan monsoon season:
-
-```python
-import sys
-import importlib.util
-import numpy as np
-
-# Load internal modules
-sys.path.insert(0, "code")
-import wiks
-from config import RULE
-
-# Load synthetic generator from Step 50
-spec = importlib.util.spec_from_file_location("syn", "code/50_wiks_synthetic.py")
-syn = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(syn)
-
-# Generate a synthetic humid station season:
-# True onset: Day 165, True withdrawal: Day 268, 10-day transition, 5% missing data
-rng = np.random.default_rng(seed=42)
-season = syn.simulate(rng, onset=165, withdrawal=268, width=10,
-                      station_type=syn.TYPES["humid"], missing_rate=0.05)
-
-# Detect onset and withdrawal
-result = wiks.detect(season, **RULE)
-print(f"Detected Onset: Day {result['onset']} (Truth: 165)")
-print(f"Detected Withdrawal: Day {result['withdrawal']} (Truth: 268)")
-```
-
-### Reproducing the Pipeline
-
-- **Synthetic & Public Components (Steps 50, 50b, 50c, 63, 64, 65, 71, 72, 76, 77, 82):** Can be run directly out of the box.
-- **Station-Level Gauge Runs (Steps 51, 55, 56, 58, 60, etc.):** Depend on restricted primary DHM data (`daily_qc.npz` and `station_province.csv`). Place these files in a directory referenced by the `NEPAL_INPUTS` environment variable:
+- **Without restricted data.** The synthetic tests (`50`, `50b`, `50c`, `72`), the declared dates (`52`), the OLR steps `63`, `63b`, `65`, `66` and `68`, the steps that work from the derived tables (`70`, `74`, `95`, `99`), the workflow figure (`82b`) and the circulation steps `90`, `91` and `93` run from public data.
+- **All other steps** read the restricted DHM files `daily_qc.npz` and `station_province.csv`. Put them in a folder and point `NEPAL_INPUTS` to it:
   ```bash
-  export NEPAL_INPUTS="/path/to/dhm_inputs"
-  python code/55_trends_budget.py
-  python code/77_table3.py
-  python code/60_figures.py
+  export NEPAL_INPUTS=/path/to/dhm_inputs
   ```
+- **Circulation fields.** Steps `90` and `91` read ERA5 from the public Google Cloud archives (`gs://weatherbench2`, `gs://gcp-public-data-arco-era5`) and write yearly NetCDF files (about 780 MB) to `era5_circ/`, or to the folder named by `ERA5_CIRC`. Steps `92` and `93` read them from there.
+- **Maps.** Steps `60`, `78`, `85` and `86` also need the Nepal local-unit boundary shapefile (`Local Unit/local_unit.*`, from the Government of Nepal survey data) in a folder named by `NEPAL_GIS`.
 
----
+All dates use a 365-day calendar: 29 February is removed, so dates after February in leap years are one day lower than the ordinary day of the year.
 
-## 📦 Data Availability
+## Data availability
 
-| Dataset | Nature | Role in Study | Source & Access Protocol |
-|---|---|---|---|
-| **DHM Daily Gauge Series** | 268 rain gauges (1981–2023) | Primary surface ground truth | Proprietary to the Department of Hydrology and Meteorology (DHM), Government of Nepal ([www.dhm.gov.np](https://www.dhm.gov.np)). Subject to government data release agreements; not redistributed in raw format. |
-| **DHM Declared Dates** | Official onset/withdrawal (1968–2024) | Operational reference calendar | Publicly issued bulletins, compiled and transcribed in [`outputs/dhm_declared_dates.csv`](outputs/dhm_declared_dates.csv). |
-| **ERA5 Atmospheric Reanalysis** | Hourly precipitation on $0.25^\circ \times 0.25^\circ$ grid | Gridded reanalysis check | Publicly accessible via Copernicus Climate Data Store ([doi:10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47)). |
-| **NOAA Interpolated OLR** | Daily $2.5^\circ \times 2.5^\circ$ resolution (Liebmann & Smith 1996) | Convective proxy check | Publicly available from the NOAA Physical Sciences Laboratory ([psl.noaa.gov](https://psl.noaa.gov)). Extracted Nepal subset provided in [`inputs/`](inputs/). |
-| **Derived Data Tables** | CSV summary tables (station-year dates, composites, trends, tests) | Study results | Shared for research use in [`outputs/`](outputs/), subject to DHM's data terms. Daily station rainfall is not included. |
+| Dataset | Use | Access |
+|---|---|---|
+| DHM daily gauge records | Rainfall-based withdrawal | Held by DHM, Government of Nepal ([dhm.gov.np](https://www.dhm.gov.np)); available on request and not redistributed here |
+| Quality-control flags | Suspect station-months and runs | `outputs/qc_suspect_station_months_and_runs.csv` (144 zero-coded months, 38 repeated runs, 3 isolated large values; station, date, flag and rule only, no rainfall values) |
+| DHM declared dates | Series under test | Transcribed from the DHM bulletins in `outputs/dhm_declared_dates.csv` |
+| ERA5 hourly precipitation | Rainfall check | Copernicus Climate Data Store, [doi:10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) |
+| ERA5 circulation fields | Circulation-based withdrawal | WeatherBench 2 and ARCO-ERA5 public archives |
+| NOAA interpolated OLR | Gauge-independent check | NOAA Physical Sciences Laboratory; Nepal subset in `inputs/` |
+| ONI and DMI | Climate modes | NOAA Climate Prediction Center and Physical Sciences Laboratory; copies in `inputs/` |
+| Derived tables | Results | `outputs/` and `outputs/figure_data/`; no daily or seasonal station rainfall amounts are included |
 
----
+## License
 
-## 📄 License
+- **Code** (`code/`): MIT License, see [LICENSE](LICENSE). Copyright (c) 2026 Somnath Luitel.
+- **Derived tables** (`outputs/`): shared for research use with credit to the author. They are derived from DHM records and remain subject to DHM's data terms.
+- **DHM observations**: property of the Department of Hydrology and Meteorology, Government of Nepal.
 
-Licensing of code, derived tables and the underlying observations:
+## Citation
 
-* **Code & Scripts (`code/`, configuration, and notebooks):** Distributed under the [MIT License](LICENSE).  
-  Copyright (c) 2026 Somnath Luitel.
-* **Derived Data & Tables (`outputs/`):** Shared for research purposes with credit to Somnath Luitel. They are derived from DHM records and remain subject to DHM's data terms.
-* **Primary Observational Data:** Rain gauge time series remain the intellectual property of the Department of Hydrology and Meteorology (DHM), Government of Nepal, and are governed by DHM's national data access terms.
+Please cite the archived release:
 
----
+> Luitel S (2026) nepal_monsoon_study: code and derived data for the test of Nepal's declared monsoon dates against rainfall. Zenodo. https://doi.org/10.5281/zenodo.23599719
 
-## 📖 Citation
+The DOI above always resolves to the latest version. Machine-readable metadata are in [CITATION.cff](CITATION.cff).
 
-If you use this codebase, methodology, or derived tables in your research, please cite:
+## Acknowledgements
 
-```bibtex
-@software{luitel2026_nepal_monsoon_study,
-  author       = {Luitel, Somnath},
-  title        = {{nepal\_monsoon\_study: Code and Derived Data for Testing Nepal's Declared Monsoon Dates Against Rainfall}},
-  year         = {2026},
-  publisher    = {GitHub},
-  journal      = {GitHub repository},
-  howpublished = {\url{https://github.com/shreesomnath/nepal_monsoon_study}},
-  note         = {ORCID: 0009-0009-8669-4245. Western Kentucky University}
-}
-```
-
-See also [`CITATION.cff`](CITATION.cff) for machine-readable citation metadata.
-
----
-
-## 📬 Contact & Inquiries
-
-**Somnath Luitel**  
-Department of Earth, Environmental, and Atmospheric Sciences  
-Western Kentucky University, Bowling Green, Kentucky, USA  
-- ✉️ Email: `somnathluitel360@gmail.com`  
-- 🆔 ORCID: [0009-0009-8669-4245](https://orcid.org/0009-0009-8669-4245)  
-- 🐙 GitHub: [@shreesomnath](https://github.com/shreesomnath)
-
----
-
-## 🙏 Acknowledgements
-
-- **Department of Hydrology and Meteorology (DHM), Government of Nepal**, for maintaining the national meteorological network and providing the primary station observations and declared monsoon announcements.
-- **NOAA Physical Sciences Laboratory (Boulder, Colorado, USA)**, for interpolated Outgoing Longwave Radiation data.
-- **European Centre for Medium-Range Weather Forecasts (ECMWF)** and Copernicus Climate Change Service (C3S), for ERA5 reanalysis data.
+The Department of Hydrology and Meteorology of Nepal provided the station records and publishes the declared monsoon dates. Interpolated OLR data were provided by the NOAA Physical Sciences Laboratory, Boulder, Colorado, USA. ERA5 data were generated using Copernicus Climate Change Service information; the circulation fields were read from the WeatherBench 2 and ARCO-ERA5 copies of ERA5 hosted by Google Research.

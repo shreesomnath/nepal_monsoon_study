@@ -2,6 +2,8 @@
 
 Every plotted number comes from a CSV in monsoon_timing/outputs; figure-source tables are written
 next to each figure (figures/*_source.csv).
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -17,7 +19,7 @@ from shapely.ops import unary_union
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import FIG, INP, OUT, ROOT, YEARS  # noqa: E402
+from config import FIG, GIS, INP, OUT, ROOT, YEARS  # noqa: E402
 
 FIG.mkdir(exist_ok=True)
 BLUE, ORANGE, GREEN, PURPLE, VERM, GREY, SKY = "#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#8C8C8C", "#56B4E9"
@@ -29,7 +31,7 @@ plt.rcParams.update({"font.family": ["Arial", "DejaVu Sans"], "font.size": 8, "a
                      "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "pdf.fonttype": 42})
 yrs = np.array(list(YEARS))
 TYPE_LAB = {"humid": "Humid", "dry_west": "Dry west", "high_mountain": "High mountain"}
-TYPE_COL = {"humid": BLUE, "dry_west": ORANGE, "high_mountain": VERM}
+TYPE_COL = {"humid": BLUE, "dry_west": GREEN, "high_mountain": "#555555"}   # East blue and West green as in Fig. 1
 
 
 def clean(ax, grid="y"):
@@ -90,14 +92,14 @@ save(fig, "figA1_method_validation")
 # ---------------------------------------------------------------- Figure A2: station climatology maps
 summ = pd.read_csv(OUT / "wiks_station_summary.csv", dtype={"station_id": str})
 summ = summ[summ.n_years >= 15]
-r = shapefile.Reader(str(ROOT / "gis" / "Local Unit" / "local_unit"))
+r = shapefile.Reader(str(GIS / "Local Unit" / "local_unit"))
 prov = {}
 for rec, s in zip(r.records(), r.shapes()):
     prov.setdefault(rec["Province"], []).append(shape(s.__geo_interface__))
 geom = {k: unary_union([g.buffer(0) for g in v]).simplify(0.01, preserve_topology=True) for k, v in prov.items()}
 fig, axs = plt.subplots(1, 3, figsize=(180 * MM, 52 * MM), layout="constrained")
 panels = (("onset_median", "Onset (day of year)", "viridis_r", (150, 185)),
-          ("withdrawal_median", "Withdrawal (day of year)", "viridis", (245, 285)),
+          ("withdrawal_median", "Withdrawal (day of year)", "viridis_r", (245, 285)),
           ("length_median", "Season length (days)", "magma_r", (75, 125)))
 for ax, (col, ttl, cmap, (lo, hi)) in zip(axs, panels):
     for g in geom.values():
@@ -105,11 +107,12 @@ for ax, (col, ttl, cmap, (lo, hi)) in zip(axs, panels):
             x, y = poly.exterior.xy
             ax.fill(x, y, fc="#F2F2F2", ec=GREY, lw=0.3)
     sc = ax.scatter(summ.lon, summ.lat, c=summ[col], s=7, cmap=cmap, vmin=lo, vmax=hi, lw=0.2, ec="white")
-    cb = fig.colorbar(sc, ax=ax, shrink=0.8, pad=0.01)
+    cb = fig.colorbar(sc, cax=ax.inset_axes([1.03, 0.0, 0.04, 1.0]))
     cb.ax.tick_params(labelsize=7)
     ax.set_title(ttl, loc="left", fontsize=8.5)
     ax.set_aspect(1 / np.cos(np.radians(28))); ax.set_xlim(80, 88.3); ax.set_ylim(26.3, 30.6)
     ax.set_xticks([81, 83, 85, 87]); ax.set_yticks([27, 28, 29, 30])
+    ax.set_xticklabels([f"{v}°E" for v in (81, 83, 85, 87)]); ax.set_yticklabels([f"{v}°N" for v in (27, 28, 29, 30)])
 for a, t in zip(axs, "abc"):
     label(a, t)
 summ[["station_id", "lon", "lat", "elev", "region", "onset_median", "withdrawal_median", "length_median", "n_years"]].to_csv(
@@ -121,7 +124,7 @@ fig, axs = plt.subplots(2, 2, figsize=(180 * MM, 100 * MM), layout="constrained"
 rng = np.random.default_rng(3)
 src = []
 for r_i, ev in enumerate(("onset", "withdrawal")):
-    for c_i, (reg, sub) in enumerate((("All stations", dates), ("East of 86°E", dates[dates.lon >= 86.0]))):
+    for c_i, (reg, sub) in enumerate((("all stations", dates), ("east of 86°E", dates[dates.lon >= 86.0]))):
         ax = axs[r_i, c_i]
         P = sub.pivot(index="station_id", columns="year", values=ev).reindex(columns=yrs)
         P = P[P.notna().sum(axis=1) >= 30]
@@ -144,8 +147,7 @@ for r_i, ev in enumerate(("onset", "withdrawal")):
 for a, t in zip(axs.ravel(), "abcd"):
     label(a, t)
 h, l = axs[0, 0].get_legend_handles_labels()
-fig.legend([h[0], h[1]], ["Gauge composite (median of stations, shading: 95% bootstrap over stations)",
-                          "DHM declared (eastern Nepal); dashed lines: Sen trends"],
+fig.legend([h[0], h[1]], ["Gauge WiKS composite", "DHM declaration"],
            loc="outside lower center", ncol=2, frameon=False, fontsize=7)
 axs[1, 0].set_xlabel("Year"); axs[1, 1].set_xlabel("Year")
 pd.DataFrame(src, columns=["event", "set", "series(g=gauge,d=declared)", "sen_slope_d_per_decade"]).to_csv(FIG / "figA3_source.csv", index=False)
@@ -158,13 +160,13 @@ cmp_ = cmp_[cmp_.region == "All"]
 fig, axs = plt.subplots(1, 2, figsize=(180 * MM, 60 * MM), layout="constrained")
 for ax, ev in zip(axs, ("onset", "withdrawal")):
     c = ceil[ceil.event == ev]
-    labs = [f"gauge pairs\n{d} km" for d in c.distance_km] + ["ERA5\n≥1 mm", "ERA5\nraw", "ERA5\n3×3"]
+    labs = [f"Gauge pairs\n{str(d).replace('-', '–')} km" for d in c.distance_km] + ["ERA5\n≥1 mm", "ERA5\nraw", "ERA5\n3×3"]
     vals = list(100 * c.within7) + [100 * cmp_[(cmp_.event == ev) & (cmp_.version == v)].within7.iloc[0] for v in ("ge1mm", "raw", "mean3x3")]
     cols = [BLUE] * len(c) + [ORANGE] * 3
     ax.bar(range(len(vals)), vals, color=cols, ec="white", lw=0.5, width=0.7)
     for i_, v_ in enumerate(vals):
         ax.text(i_, v_ + 1, f"{v_:.0f}", ha="center", fontsize=7)
-    ax.set_xticks(range(len(vals))); ax.set_xticklabels(labs, fontsize=6.5)
+    ax.set_xticks(range(len(vals))); ax.set_xticklabels(labs, fontsize=6)
     ax.set_ylim(0, 70); ax.set_title(ev.capitalize(), loc="left", fontsize=9); clean(ax)
 axs[0].set_ylabel("Dates within 7 days\nof the gauge date (%)")
 label(axs[0], "a"); label(axs[1], "b")
@@ -181,13 +183,13 @@ fig, axs = plt.subplots(1, 2, figsize=(180 * MM, 62 * MM), layout="constrained",
 ax = axs[0]
 names = ["All", "East province group", "East of 86E"]
 ypos = np.arange(len(names))[::-1] + 1
-for off, (dname, colr, lab_) in zip((0.15, -0.15), (("WiKS", BLUE, "WiKS"), ("two-knot", ORANGE, "Two-knot"))):
+for off, (dname, colr, lab_) in zip((0.15, -0.15), (("WiKS", BLUE, "WiKS"), ("two-knot", SKY, "Two-knot"))):
     for y_, nm in zip(ypos, names):
         r_ = ci[(ci.definition == dname) & (ci.set == nm)].iloc[0]
-        ax.errorbar(r_.slope, y_ + off, xerr=[[r_.slope - r_.boot_lo], [r_.boot_hi - r_.slope]], fmt="o", color=colr, ms=4.5, capsize=2.2, lw=1.2,
+        ax.errorbar(r_.slope, y_ + off, xerr=[[r_.slope - r_.boot_lo], [r_.boot_hi - r_.slope]], fmt="o" if dname == "WiKS" else "s", color=colr, ms=4.5, capsize=2.2, lw=1.2,
                     label=lab_ if nm == "All" else None)
-ax.axvline(6.2, color=VERM, lw=1.6)
-ax.text(6.0, len(names) + 0.6, "DHM declared\n+6.2 d per decade", color=VERM, fontsize=7.5, va="top", ha="right")
+ax.axvline(6.3, color=VERM, lw=1.6)
+ax.text(6.0, len(names) + 0.6, "DHM declared\n+6.3 days per decade", color=VERM, fontsize=7.5, va="top", ha="right")
 ax.legend(loc="upper left", frameon=False, fontsize=7)
 w = pd.DataFrame({"set": ["All stations", "East province group", "East of 86\u00b0E"]})
 ax.axvline(0, color=INK, lw=0.7)
@@ -202,7 +204,8 @@ for k, (srcn, col) in enumerate((("gauge", BLUE), ("era5", ORANGE))):
     ax.bar(np.arange(4) + (k - 0.5) * 0.36, vals, 0.34, color=col, ec="white", label="Gauges" if srcn == "gauge" else "ERA5")
 ax.axhline(0, color=INK, lw=0.7)
 ax.set_xticks(range(4)); ax.set_xticklabels(regs)
-ax.set_ylabel("Share of Jun–Oct rain after 20 Sep\n(% points per decade)"); ax.legend(frameon=False); clean(ax)
+ax.set_ylabel("Trend (percentage points per decade)"); ax.legend(frameon=False); clean(ax)
+ax.set_title("Share of June–October rain after 20 September", loc="left", fontsize=8.5)
 label(ax, "b")
 save(fig, "figA5_lengthening_test")
 

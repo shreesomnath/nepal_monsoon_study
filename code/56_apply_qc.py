@@ -6,6 +6,8 @@ the Q-quantile of the null distribution of the best change point in block-shuffl
 accepted). Station-level acceptance rates are written so that weakly seasonal stations (typically
 high-mountain stations) are visible and can be excluded from regional composites.
 Outputs: outputs/wiks_station_dates_qc.csv and outputs/wiks_station_acceptance.csv.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path

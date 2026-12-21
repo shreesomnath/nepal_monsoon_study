@@ -7,6 +7,8 @@ Scenarios: three station types (humid, dry-west, high-mountain), transition widt
 10 and 25 days (logistic 10-90% width), and 0% and 15% randomly missing days (blocks of 1-10 days).
 Reported: bias, median absolute error, share of years within 3 and 7 days, and failure rate.
 Outputs: outputs/wiks_synthetic.csv (one row per synthetic year), printed summary.
+
+Author: Somnath Luitel
 """
 import sys
 from multiprocessing import Pool
@@ -18,8 +20,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiks  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]       # project root (shared inputs live in ROOT/outputs)
-WORK = ROOT / "monsoon_timing"
+WORK = Path(__file__).resolve().parents[1]       # this repository
 OUT = WORK / "outputs"
 
 TYPES = {  # wet-day probability and mean wet-day intensity (mm) outside / inside the monsoon

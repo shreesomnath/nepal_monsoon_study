@@ -7,6 +7,8 @@ WiKS detector is run on these shuffled seasons. The p-values of the best change 
 shuffled seasons give the null distribution; a real station date is accepted only if both its KS and
 WMW p-values are below the chosen null quantile (5% false-alarm rate by default).
 Outputs: outputs/wiks_null.csv (one row per shuffled season) and outputs/wiks_null_thresholds.csv.
+
+Author: Somnath Luitel
 """
 import sys
 from multiprocessing import Pool

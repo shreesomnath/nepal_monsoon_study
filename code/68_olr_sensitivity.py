@@ -11,6 +11,8 @@ removes interannual variance), Fisher-z confidence intervals for the two correla
 gauge composite onset. The point is to show the spread of r across defensible choices; the best combination is
 not a result (it is selected on the outcome).
 Outputs: outputs/olr_onset_sensitivity.csv and printed summaries.
+
+Author: Somnath Luitel
 """
 import itertools
 import sys
@@ -21,7 +23,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import OUT, WORK  # noqa: E402
+from config import OUT, WORK, noleap_doy  # noqa: E402
 
 yrs = np.arange(1981, 2018)
 o = pd.read_csv(WORK / "inputs" / "olr_nepal_1981_2017.csv", parse_dates=["time"]).rename(columns={"latitude": "lat", "longitude": "lon"})
@@ -41,10 +43,10 @@ def fall(ma, y, thr, rule):
     for i in range(len(v) - 2):
         if rule == "simple":
             if v[i] < thr:
-                return s.index[i].dayofyear
+                return noleap_doy(s.index[i])
         else:
             if v[i] < thr and v[i + 1] < thr and v[i + 2] < thr and v[i] >= v[i + 1] >= v[i + 2] and (v[i] - v[i + 2]) >= 5.0:
-                return s.index[i].dayofyear
+                return noleap_doy(s.index[i])
     return np.nan
 
 

@@ -14,6 +14,8 @@ The approximation is that detection error does not depend on the date of the wit
 on the onset; code/59 (4 replicates, full simulation) is the check.
 Usage: python 72_synthetic_recovery_100.py
 Outputs: outputs/recovery_error_library.csv, outputs/recovery_synthetic_many.csv
+
+Author: Somnath Luitel
 """
 import importlib.util
 import sys

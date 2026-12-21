@@ -2,9 +2,19 @@ cff-version: 1.2.0
 message: "If you use this code or the derived data, please cite it as below."
 title: "nepal_monsoon_study: code and derived data for the test of Nepal's declared monsoon dates against rainfall"
 type: software
+version: 1.1.0
+date-released: 2026-12-21
+license: MIT
+doi: 10.5281/zenodo.23599719
 authors:
   - family-names: Luitel
     given-names: Somnath
     orcid: "https://orcid.org/0009-0009-8669-4245"
     affiliation: "Western Kentucky University, Bowling Green, Kentucky, USA"
 repository-code: "https://github.com/shreesomnath/nepal_monsoon_study"
+keywords:
+  - monsoon withdrawal
+  - Nepal
+  - climate services
+  - change-point detection
+  - ERA5

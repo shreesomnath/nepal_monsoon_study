@@ -1,12 +1,14 @@
 """Step 63: fetch a small Nepal subset of NOAA PSL interpolated daily OLR by HTTP range requests.
 
-Approved by the user on 24 Oct 2026 (transfer of about 155 MB, only the Nepal cells kept).
+Transfers about 155 MB via HTTP range requests; only the Nepal cells are saved.
 Source: https://downloads.psl.noaa.gov/Datasets/interp_OLR/olr.day.mean.nc (NOAA PSL, Liebmann and Smith 1996,
 BAMS 77:1275-1277; 2.5 degree, daily). The file stores one global map per day (chunks 1 x 73 x 144), so the
 cells are read day by day with range requests; the THREDDS/OPeNDAP and ERDDAP routes were unavailable.
 Subset: 15 May to 30 November of each year 1981-2017 (the extra week lets the 7-day mean start on 22 May),
 latitudes 25, 27.5 and 30 N (index 26, 25, 24), longitudes 80 to 90 E in 2.5 degree steps (index 32 to 36).
 Output: inputs/olr_nepal_1981_2017.csv (a few hundred KB).
+
+Author: Somnath Luitel
 """
 import time
 from multiprocessing import Pool

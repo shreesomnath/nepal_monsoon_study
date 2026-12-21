@@ -1,4 +1,7 @@
-"""Step 70: Figure A8, the withdrawal anomaly 1981-2023 in the declared series, gauges, ERA5 and OLR, with decade means."""
+"""Step 70: Figure A8, the withdrawal anomaly 1981-2023 in the declared series, gauges, ERA5 and OLR, with decade means.
+
+Author: Somnath Luitel
+"""
 import sys
 from pathlib import Path
 

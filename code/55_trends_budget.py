@@ -12,6 +12,8 @@ Part B  Seasonal totals with WiKS-based bounds (pre-monsoon: 1 March to onset, m
         infilling). Trends per station and region; fixed-network (stations with at least 30 of 37
         seasons) versus all-station composites; frequency-intensity decomposition.
 Outputs: outputs/trend_timing.csv, outputs/trend_budget.csv, outputs/declared_vs_gauge.csv.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path

@@ -1,6 +1,8 @@
 """Step 76: moving-block bootstrap (blocks of 4 years, 4,000 draws) intervals for the composite trends of 4.3,
 alongside the Theil-Sen intervals used earlier, for WiKS and two-knot, onset and withdrawal, three station sets.
 Output: outputs/composite_slopes_block_bootstrap.csv
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path

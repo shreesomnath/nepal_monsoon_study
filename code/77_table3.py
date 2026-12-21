@@ -1,4 +1,4 @@
-"""Step 77: the lengthening test by series, built from the data with one method throughout.
+"""Step 77: Table 3 of the paper, the lengthening test by series, built from the data with one method throughout.
 
 For each series (declared, gauge WiKS and two-knot composites, ERA5 composites, OLR four-cell withdrawal):
   slope 1981-2017 (Theil-Sen, moving-block bootstrap 95% interval, blocks of 4 years, 4,000 draws);
@@ -7,6 +7,8 @@ For each series (declared, gauge WiKS and two-knot composites, ERA5 composites, 
   correlation with the declared series;
   2018-2023 minus 1981-2017 (Welch interval from the yearly anomalies; fixed 98-station and 24-station sets).
 Outputs: outputs/table3_lengthening_test.csv and outputs/table3_lengthening_test.md
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -98,7 +100,10 @@ def recent(s):
     a, b = s[s.index <= 2017].to_numpy(), s[s.index >= 2018].to_numpy()
     d = b.mean() - a.mean()
     se = np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
-    return d, d - 2.03 * se, d + 2.03 * se
+    va, vb = a.var(ddof=1) / len(a), b.var(ddof=1) / len(b)
+    df = (va + vb) ** 2 / (va ** 2 / (len(a) - 1) + vb ** 2 / (len(b) - 1))   # Welch-Satterthwaite
+    t = stats.t.ppf(0.975, df)
+    return d, d - t * se, d + t * se
 
 
 rows, numrows = [], []

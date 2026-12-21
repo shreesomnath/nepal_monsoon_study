@@ -1,10 +1,12 @@
-"""Step 78: station network figure (province groups and coverage by year).
+"""Step 78: Figure 1 of the paper (station network, province groups and coverage by year).
 
 a  Map of the 268 stations with at least 15 analysed years in 1981-2017, by province group, with the 213 stations of the
    composite set marked and the 86 E line.
 b  Stations with an analysed station-year and, of the 213 composite stations, those with a withdrawal date, per year, 1981-2023.
 c  Station elevation with the bands used in the robustness test.
 Outputs: figures/fig1_network.pdf, .png (600 dpi), fig1_source.csv
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -19,7 +21,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import FIG, INP, OUT, ROOT  # noqa: E402
+from config import FIG, GIS, INP, OUT, ROOT  # noqa: E402
 
 BLUE, ORANGE, GREEN, PURPLE, VERM, GREY, SKY = "#0072B2", "#E69F00", "#009E73", "#CC79A7", "#D55E00", "#8C8C8C", "#56B4E9"
 INK, LIGHT = "#222222", "#D9D9D9"
@@ -49,7 +51,7 @@ P = d1.pivot(index="station_id", columns="year", values="withdrawal").reindex(co
 comp_ids = set(P.index[P.notna().sum(axis=1) >= 30])
 net["composite"] = net.station_id.isin(comp_ids)
 
-r = shapefile.Reader(str(ROOT / "gis" / "Local Unit" / "local_unit"))
+r = shapefile.Reader(str(GIS / "Local Unit" / "local_unit"))
 prov = {}
 for rec, s in zip(r.records(), r.shapes()):
     prov.setdefault(rec["Province"], []).append(shape(s.__geo_interface__))
@@ -71,9 +73,10 @@ ax.axvline(86.0, color=INK, lw=0.7, ls="--")
 ax.text(86.1, 30.45, "86°E", fontsize=6.5, va="top")
 ax.set_aspect(1 / np.cos(np.radians(28))); ax.set_xlim(80, 88.3); ax.set_ylim(26.3, 30.6)
 ax.set_xticks([81, 83, 85, 87]); ax.set_yticks([27, 28, 29, 30])
-ax.legend(loc="lower left", frameon=False, title="Composite stations", title_fontsize=6.5, fontsize=6.5, handletextpad=0.1,
+ax.set_xticklabels([f"{v}°E" for v in (81, 83, 85, 87)]); ax.set_yticklabels([f"{v}°N" for v in (27, 28, 29, 30)])
+ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.13), ncol=3, frameon=False, title="Composite stations, filled", columnspacing=0.8, title_fontsize=6.5, fontsize=6.5, handletextpad=0.1,
           borderpad=0.1, labelspacing=0.2, markerscale=1.1)
-ax.set_title("Network (open: not in composite set)", loc="left", fontsize=8.5)
+ax.set_title("Stations (open: not in composite set)", loc="left", fontsize=8.5)
 
 ax = fig.add_subplot(gs[1])
 yrs = np.arange(1981, 2024)
@@ -90,7 +93,7 @@ ax = fig.add_subplot(gs[2])
 bands = [(0, 1000), (1000, 2000), (2000, 9000)]
 ax.hist(net.elev.clip(upper=4500), bins=np.arange(0, 4600, 250), color=GREY, ec="white", lw=0.4)
 for x in (1000, 2000):
-    ax.axvline(x, color=VERM, lw=0.9, ls="--")
+    ax.axvline(x, color=INK, lw=0.8, ls="--")
 for (lo, hi), name in zip(bands, ("below 1000 m", "1000 to 2000 m", "2000 m and above")):
     pass
 ax.set_xlabel("Elevation (m)"); ax.set_ylabel("Stations"); ax.set_title("Elevation bands", loc="left", fontsize=8.5); clean(ax)

@@ -1,7 +1,9 @@
 """Step 63b: extend the OLR subset to 2018-2022 (the PSL file ends on 31 Dec 2022), about 20 MB of range reads.
 
-Same file, cells and method as code/63; only the years differ. The user's rule was to ask first above 50 MB;
-this is about one seventh of the approved transfer. Output: inputs/olr_nepal_2018_2022.csv.
+Same file, cells and method as code/63; only the years differ.
+Output: inputs/olr_nepal_2018_2022.csv.
+
+Author: Somnath Luitel
 """
 import time
 from multiprocessing import Pool

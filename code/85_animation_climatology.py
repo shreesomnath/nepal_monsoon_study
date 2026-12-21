@@ -6,6 +6,8 @@ drawn as dots. Top strip: mean daily rainfall of the stations through the year w
 median objective onset and withdrawal (WiKS, station medians) and the mean DHM-declared dates for 1981-2017.
 Usage: python 85_animation_climatology.py [preview]
 Outputs: figures/animation/nepal_rainfall_climatology.mp4 and .gif (or preview PNGs)
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -23,7 +25,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import FIG, INP, OUT, ROOT  # noqa: E402
+from config import FIG, GIS, INP, OUT, ROOT  # noqa: E402
 
 PREVIEW = len(sys.argv) > 1 and sys.argv[1] == "preview"
 ANIM = FIG / "animation"
@@ -75,7 +77,7 @@ don, dwd = dec.onset_doy.mean(), dec.withdrawal_doy.mean()
 print(f"objective onset {on:.0f}, withdrawal {wd:.0f}; declared mean {don:.1f}, {dwd:.1f}")
 
 # ---------------- map geometry and kernel weights ----------------
-r = shapefile.Reader(str(ROOT / "gis" / "Local Unit" / "local_unit"))
+r = shapefile.Reader(str(GIS / "Local Unit" / "local_unit"))
 geoms = [shape(s.__geo_interface__).buffer(0) for s in r.shapes()]
 nepal = unary_union(geoms).simplify(0.01, preserve_topology=True)
 polys = list(nepal.geoms) if hasattr(nepal, "geoms") else [nepal]

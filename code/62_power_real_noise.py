@@ -5,8 +5,10 @@ taken from the real gauge composites: the detrended composite residuals are resa
 replacement, 2000 times) after adding a linear trend of a given size, and the share of replicates with a
 Mann-Kendall p below 0.05 and with the Sen slope inside the real interval is recorded. Reported: the
 residual SD of the real composites, the minimal trend detectable with 80% power, and the power for the
-declared +6.2 days per decade.
+declared +6.3 days per decade.
 Outputs: outputs/power_real_noise.csv and printed table.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -36,7 +38,7 @@ for lab, sub in (("All", dates), ("East province group", dates[dates.region == "
     sd = resid.std(ddof=2)
     lag1 = np.corrcoef(resid[:-1], resid[1:])[0, 1]
     out = dict(set=lab, n_stations=len(P), resid_sd_d=sd, lag1=lag1)
-    for trend in (0.0, 2.0, 3.0, 4.0, 5.0, 6.2):
+    for trend in (0.0, 2.0, 3.0, 4.0, 5.0, 6.3):
         det = 0
         for _ in range(2000):
             r = rng.choice(resid, size=len(resid), replace=True)

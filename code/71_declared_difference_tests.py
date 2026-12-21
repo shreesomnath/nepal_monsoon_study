@@ -10,6 +10,8 @@ B  Reliability ceiling: interannual correlation of each composite with the decla
 C  Network robustness of the gauge withdrawal composite: stricter fixed network (at least 35 of 37 dates),
    leave-one-province-out, elevation bands.
 Outputs: outputs/diff_*.csv and printed tables.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -184,7 +186,7 @@ for name, df in variants.items():
     bs = boot_slope(y)
     r = np.corrcoef(y[np.isfinite(y)], D[np.isfinite(y)])[0, 1]
     rows.append(dict(variant=name, n_stations=n, slope=slope10(y), lo=ci(bs)[0], hi=ci(bs)[1], r_declared=r,
-                     declared_slope_excluded=bool(not (ci(bs)[0] <= 6.2 <= ci(bs)[1]))))
+                     declared_slope_excluded=bool(not (ci(bs)[0] <= 6.3 <= ci(bs)[1]))))
 C = pd.DataFrame(rows)
 C.to_csv(OUT / "diff_network_robustness.csv", index=False)
 print("\nC. GAUGE WiKS WITHDRAWAL COMPOSITE SLOPE (d/decade, block-bootstrap 95% CI) BY NETWORK VARIANT")

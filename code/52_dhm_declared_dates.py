@@ -1,11 +1,13 @@
 """Step 52: DHM-declared monsoon onset and withdrawal dates for eastern Nepal, 1968-2024.
 
 Source: DHM Climate Analysis Section, 'Monsoon Onset and Withdrawal date information' (2024),
-Table 1, saved locally by an earlier web fetch (dhm.gov.np/uploads/dhm/climateService/
-monsoon_onset_and_withdrawal_dates_english3.pdf). The values were transcribed by hand from the
-rendered table and must be spot-checked against the PDF. 1980 withdrawal is not available there.
+Table 1 (dhm.gov.np/uploads/dhm/climateService/monsoon_onset_and_withdrawal_dates_english3.pdf),
+transcribed from the published table. 1980 withdrawal is not reported in that document.
 The document gives no objective definition or station list; the dates are declared by DHM from
-synoptic criteria. Output: outputs/dhm_declared_dates.csv (day of year in the actual year).
+synoptic criteria. Output: outputs/dhm_declared_dates.csv (day of year on a 365-day calendar with 29 February removed, as for
+the objective dates, so dates after February in leap years are one less than the calendar day of year).
+
+Author: Somnath Luitel
 """
 from pathlib import Path
 
@@ -31,7 +33,8 @@ TXT = """
 def doy(y, s):
     if s == "--":
         return None
-    return pd.to_datetime(f"{s}-{y}", format="%d-%b-%Y").dayofyear
+    t = pd.to_datetime(f"{s}-{y}", format="%d-%b-%Y")
+    return t.dayofyear - (1 if (t.is_leap_year and t.month > 2) else 0)
 
 
 rows = []
@@ -45,7 +48,7 @@ for item in TXT.replace("\n", "|").split("|"):
                      withdrawal_doy=doy(y, off)))
 df = pd.DataFrame(rows)
 df["length_d"] = df.withdrawal_doy - df.onset_doy
-df.to_csv(ROOT / "monsoon_timing" / "outputs" / "dhm_declared_dates.csv", index=False)
+df.to_csv(ROOT / "outputs" / "dhm_declared_dates.csv", index=False)
 print(len(df), "years", df.year.min(), "-", df.year.max())
 # the document quotes: normal onset 13 June, withdrawal 2 October, earliest onset 31 May 1996,
 # latest onset 27 June 1982, earliest withdrawal 2 September 1995 and latest 19 October 2013,

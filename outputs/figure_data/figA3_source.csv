@@ -1,0 +1,9 @@
+event,set,"series(g=gauge,d=declared)",sen_slope_d_per_decade
+onset,all stations,g,-0.3851851851851852
+onset,all stations,d,-0.4006410256410256
+onset,east of 86°E,g,-2.381552419354839
+onset,east of 86°E,d,-0.4006410256410256
+withdrawal,all stations,g,-2.8571428571428568
+withdrawal,all stations,d,6.339712918660288
+withdrawal,east of 86°E,g,-0.5718954248366013
+withdrawal,east of 86°E,d,6.339712918660288

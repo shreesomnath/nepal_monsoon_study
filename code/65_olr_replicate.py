@@ -10,6 +10,8 @@ gives the fall date and the MFD (DHM) onset. Their reported r = 0.6 is the corre
 Here: (1) the correlation implied by their table; (2) our fall dates from the NOAA PSL interpolated 2.5 degree OLR
 with the same criteria for cell sets approximating their region; (3) the agreement of our fall dates with theirs.
 Output: outputs/olr_adhikari_compare.csv, printed tables.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -19,7 +21,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import OUT, WORK  # noqa: E402
+from config import OUT, WORK, noleap_doy  # noqa: E402
 
 TABLE = """1979 9-Jun 24-Jun|1980 27-May 12-Jun|1981 12-Jun 23-Jun|1982 3-Jun 27-Jun|1983 31-May 24-Jun|1984 22-May 11-Jun|1985 NA 17-Jun
 1986 8-Jun 12-Jun|1987 27-May 14-Jun|1988 23-May 11-Jun|1989 22-May 11-Jun|1990 28-May 12-Jun|1991 24-May 9-Jun|1992 7-Jun 21-Jun
@@ -31,7 +33,7 @@ rows = []
 for item in TABLE.replace("\n", "|").split("|"):
     y, fall, mfd = item.split()
     y = int(y)
-    d = lambda s: np.nan if s == "NA" else pd.to_datetime(f"{s}-{y}", format="%d-%b-%Y").dayofyear
+    d = lambda s: np.nan if s == "NA" else noleap_doy(pd.to_datetime(f"{s}-{y}", format="%d-%b-%Y"))
     rows.append(dict(year=y, ad_fall=d(fall), ad_mfd=d(mfd)))
 A = pd.DataFrame(rows).set_index("year")
 m = A.dropna()
@@ -53,7 +55,7 @@ def fall_date(ma, y, thr=250.0):
     v = s.to_numpy()
     for i in range(len(v) - 2):
         if v[i] < thr and v[i + 1] < thr and v[i + 2] < thr and v[i] >= v[i + 1] >= v[i + 2] and (v[i] - v[i + 2]) >= 5.0:
-            return s.index[i].dayofyear
+            return noleap_doy(s.index[i])
     return np.nan
 
 

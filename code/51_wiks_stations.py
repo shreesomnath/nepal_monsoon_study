@@ -6,6 +6,8 @@ script was run on stations. A station-year is analysed when at least MIN_SHARE o
 22 March to 10 December (the span the windows can reach) are observed.
 Outputs: outputs/wiks_station_dates.csv (one row per station-year) and
          outputs/wiks_station_summary.csv (one row per station), plus printed summaries.
+
+Author: Somnath Luitel
 """
 import sys
 from multiprocessing import Pool
@@ -17,10 +19,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import wiks  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]       # project root
-WORK = ROOT / "monsoon_timing"
-OUT = WORK / "outputs"                           # results of this study
-INP = ROOT / "outputs"                           # shared inputs: daily_qc.npz, station_province.csv
+from config import INP, OUT, WORK  # noqa: E402  (INP: restricted DHM inputs, set with NEPAL_INPUTS)
 
 from config import RULE, MIN_SHARE, YEARS, SPAN  # noqa: E402  (frozen settings, see config.py)
 

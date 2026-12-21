@@ -2,7 +2,10 @@
 
 Compares the distributions of the best-change-point p-values in real station-years and in
 block-shuffled seasons, by elevation band, and the power of the QC threshold on synthetic seasons
-with a known transition (the generator of code/50)."""
+with a known transition (the generator of code/50).
+
+Author: Somnath Luitel
+"""
 import importlib.util
 import sys
 from multiprocessing import Pool

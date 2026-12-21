@@ -5,6 +5,8 @@ number of window half-widths (of 20, 30, 40 days) that must pass, for 0%, 5% and
 missing days in blocks of 1-10 days, using the generator of code/50.
 Outputs: outputs/wiks_missing_rule.csv and a printed summary (share of seasons with a result, and
 median absolute error and share within 7 days among all seasons).
+
+Author: Somnath Luitel
 """
 import sys
 from multiprocessing import Pool
@@ -21,7 +23,7 @@ spec = importlib.util.spec_from_file_location("syn", str(Path(__file__).resolve(
 syn = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(syn)
 
-OUT = Path(__file__).resolve().parents[1] / "outputs"      # monsoon_timing/outputs
+OUT = Path(__file__).resolve().parents[1] / "outputs"      # repository outputs
 RULES = [(0.8, 3), (0.65, 3), (0.5, 3), (0.65, 2), (0.5, 2), (0.4, 1)]
 MISS = (0.0, 0.05, 0.15)
 WIDTHS = (0, 10, 25)

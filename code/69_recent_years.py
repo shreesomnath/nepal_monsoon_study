@@ -8,6 +8,8 @@ station-years, OLR four-cell mean (to 2022), DHM declared (eastern Nepal). A yea
 15 stations contribute. Reported: decade means of the anomalies (with the 1981-2017 mean removed), the mean of
 2018-2023 minus the mean of 1981-2017 with a bootstrap interval (stations resampled), and the slope over
 1981-2023 with its interval. Outputs: outputs/recent_years_*.csv.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -17,7 +19,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import INP, OUT, WORK  # noqa: E402
+from config import INP, OUT, WORK, noleap_doy  # noqa: E402
 
 rng = np.random.default_rng(69)
 allyrs = np.arange(1981, 2024)
@@ -106,7 +108,7 @@ for y in range(1981, 2023):
     ok = (s_ >= 250.0).astype(int)
     run = ok.rolling(15).min().shift(-14)
     c = run[run == 1]
-    res[y] = c.index[0].dayofyear if len(c) else np.nan
+    res[y] = noleap_doy(c.index[0]) if len(c) else np.nan
 olr_w = pd.Series(res)
 anom = olr_w - olr_w.loc[1981:2017].mean()
 anom.rename("olr_4cell_withdrawal_anomaly").round(2).to_csv(OUT / "recent_years_olr_withdrawal_anomaly.csv")

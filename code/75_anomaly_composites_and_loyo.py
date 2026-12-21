@@ -1,4 +1,4 @@
-"""Step 75: two additional checks of the composites.
+"""Step 75: within-station anomaly composites (1981-2017) and leave-one-year-out checks (2018-2023).
 
 A  Station-anomaly composites for 1981-2017. The raw-date composites use a fixed station list, but each station
    still misses some years, so the median can move with which stations report. Here each station-year date is
@@ -8,6 +8,8 @@ A  Station-anomaly composites for 1981-2017. The raw-date composites use a fixed
 B  Leave-one-year-out for 2018-2023: the mean difference (2018-2023 minus 1981-2017) of the fixed gauge set, ERA5 and
    the declared series when each of the six recent years is dropped in turn, and the median in place of the mean.
 Outputs: outputs/anomaly_composites.csv, outputs/recent_leave_one_year_out.csv
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path

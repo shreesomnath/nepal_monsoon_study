@@ -8,6 +8,8 @@ seasons without a transition at the 5% false-alarm rate, computed separately for
 The published arithmetic version stays the primary method unless the geometric version is clearly
 better on every station type; the other is then reported as a sensitivity analysis.
 Outputs: outputs/wiks_aggregation.csv, printed table.
+
+Author: Somnath Luitel
 """
 import importlib.util
 import sys

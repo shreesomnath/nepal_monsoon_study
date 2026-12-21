@@ -1,9 +1,11 @@
 """Step 51b: WiKS dates for 2018-2023 (out-of-sample extension), gauges and ERA5 at the same station-years.
 
 Same frozen rule and completeness requirement as code/51 (at least 85% of the days 22 March to 10 December
-observed). Many stations were silent in 2018-2020 (see Section 3.1 of the other study), so the composites for these
+observed). Many stations were silent in 2018-2020 (sparse coverage in the DHM network during this period), so the composites for these
 years rest on the stations that kept reporting; ERA5 is analysed for exactly the same station-years.
 Outputs: outputs/wiks_station_dates_2018_2023.csv, outputs/wiks_era5_dates_2018_2023.csv.
+
+Author: Somnath Luitel
 """
 import sys
 from multiprocessing import Pool

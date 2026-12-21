@@ -11,6 +11,8 @@ D  Out-of-sample extension to 2018-2023 (OLR to 2022): composites from a fixed s
    dates before 2018 and at least 4 dates in 2018-2023), the slope over 1981-2023 against the declared slope over
    the same years, and the mean of 2018-2023 minus the mean of 1981-2017.
 Outputs: outputs/validation_more_*.csv and printed tables.
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -20,7 +22,7 @@ import pandas as pd
 from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import INP, OUT, WORK  # noqa: E402
+from config import INP, OUT, WORK, noleap_doy  # noqa: E402
 
 rng = np.random.default_rng(67)
 yrs = np.arange(1981, 2018)
@@ -157,7 +159,7 @@ if f_new.exists():
             ok = (s_ >= thr).astype(int)
             run = ok.rolling(persist).min().shift(-(persist - 1))
             c = run[run == 1]
-            return c.index[0].dayofyear if len(c) else np.nan
+            return noleap_doy(c.index[0]) if len(c) else np.nan
         olr_series = pd.Series({y: wd(y) for y in range(1981, 2023)})
     for ev in ("onset", "withdrawal"):
         for lab, df in (("Gauge WiKS", wk_all), ("ERA5 WiKS", en_all)):

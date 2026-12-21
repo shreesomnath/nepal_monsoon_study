@@ -1,6 +1,8 @@
 """Step 86: snapshot figure of the daily rainfall climatology of Nepal (six dates through the season), from the same
 climatology as the animation (code/85): gauge means for 1981-2017, 11-day running mean, 0.3 degree Gaussian kernel.
 Outputs: figures/figS_snapshots.pdf, .png (600 dpi), figS_snapshots_source.csv (regional mean rainfall on each date)
+
+Author: Somnath Luitel
 """
 import sys
 from pathlib import Path
@@ -18,7 +20,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import FIG, INP, OUT, ROOT  # noqa: E402
+from config import FIG, GIS, INP, OUT, ROOT  # noqa: E402
 
 CMAP, VMAX, H, SMOOTH = plt.get_cmap("YlGnBu"), 25.0, 0.30, 11
 INK = "#222222"
@@ -61,14 +63,14 @@ don, dwd = round(dec.onset_doy.mean()), round(dec.withdrawal_doy.mean())
 
 
 def label(day):          # day of year on the non-leap calendar
-    return (pd.Timestamp(year=2001, month=1, day=1) + pd.Timedelta(days=day - 1)).strftime("%-d %b") if False else (pd.Timestamp(year=2001, month=1, day=1) + pd.Timedelta(days=day - 1)).strftime("%d %b").lstrip("0")
+    return (pd.Timestamp(year=2001, month=1, day=1) + pd.Timedelta(days=day - 1)).strftime("%d %b").lstrip("0")
 
 
 SNAP = [(105, "Pre-monsoon"), (on, "Median onset"), (196, "Monsoon"), (227, "Monsoon"), (wd, "Median withdrawal"), (288, "Post-monsoon")]
 print("onset", on, label(on), "| withdrawal", wd, label(wd), "| declared mean", don, label(don), dwd, label(dwd))
 
 # ---------- map ----------
-r = shapefile.Reader(str(ROOT / "gis" / "Local Unit" / "local_unit"))
+r = shapefile.Reader(str(GIS / "Local Unit" / "local_unit"))
 nepal = unary_union([shape(s.__geo_interface__).buffer(0) for s in r.shapes()]).simplify(0.01, preserve_topology=True)
 polys = list(nepal.geoms) if hasattr(nepal, "geoms") else [nepal]
 gx, gy = np.arange(80.0, 88.35, 0.03), np.arange(26.3, 30.55, 0.03)

@@ -7,5 +7,4 @@ shapely
 h5py
 fsspec
 requests
-python-docx
 Pillow
